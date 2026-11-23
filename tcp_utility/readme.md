@@ -44,7 +44,8 @@ A GUI-based network testing and debugging tool built in Python. Designed to insp
 1. Enter the target **Send to IP** and **Port**.
 2. (Optional) Click **Browse** to select a file payload or type directly into the top text box.
 3. Check **Add File Name** if you want the receiving instance to automatically adopt the incoming filename.
-4. Click **Send**.
+4. Right-click a message or ACK text box to use **Cut**, **Copy**, **Paste**, or **Select All**.
+5. Click **Send**.
 
 ### 2. Starting the Background Listener
 1. Set your **Listen Port** (default: `5005`).

@@ -205,6 +205,19 @@ class win(Frame):
         self.cb_sendAck.grid(row = 10)
         self.twia = Text(self, height = 3, width = 80)  # Text Widget Inbound ACK
         self.twia.grid(row = 10, column = 1, sticky = W)
+        self.text_context_menu = Menu(self, tearoff=0)
+        self._context_text_widget = None
+        for label, virtual_event in (('Cut', '<<Cut>>'),
+                                     ('Copy', '<<Copy>>'),
+                                     ('Paste', '<<Paste>>')):
+            self.text_context_menu.add_command(
+                label=label,
+                command=lambda event=virtual_event: self._generate_text_event(event))
+        self.text_context_menu.add_separator()
+        self.text_context_menu.add_command(
+            label='Select All', command=self._select_all_text)
+        for text_widget in (self.twom, self.twAckRec, self.twim, self.twia):
+            text_widget.bind('<Button-3>', self._show_text_context_menu)
         # Row 11  Destination Directory
         self.destDirLabel = Label(self, text = 'Destination Directory')
         self.destDirLabel.grid(row=11, sticky = W)
@@ -219,6 +232,24 @@ class win(Frame):
         self.fnOutEntry.grid(row=12, column = 1, sticky = W)
         self.saveFileButton = Button(self, text = 'Save Inbound File', command = self.saveFile)
         self.saveFileButton.grid(row=12, column = 2, sticky = W)
+
+    def _show_text_context_menu(self, event):
+        self._context_text_widget = event.widget
+        event.widget.focus_set()
+        try:
+            self.text_context_menu.tk_popup(event.x_root, event.y_root)
+        finally:
+            self.text_context_menu.grab_release()
+        return 'break'
+
+    def _generate_text_event(self, virtual_event):
+        if self._context_text_widget is not None:
+            self._context_text_widget.event_generate(virtual_event)
+
+    def _select_all_text(self):
+        if self._context_text_widget is not None:
+            self._context_text_widget.tag_add('sel', '1.0', 'end-1c')
+            self._context_text_widget.mark_set('insert', 'end-1c')
 
     def _update_transport_labels(self):
         """Make the shared controls describe their REST action when selected."""
