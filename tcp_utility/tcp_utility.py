@@ -218,6 +218,7 @@ class win(Frame):
             label='Select All', command=self._select_all_text)
         for text_widget in (self.twom, self.twAckRec, self.twim, self.twia):
             text_widget.bind('<Button-3>', self._show_text_context_menu)
+            text_widget.bind('<Control-a>', self._select_all_text)
         # Row 11  Destination Directory
         self.destDirLabel = Label(self, text = 'Destination Directory')
         self.destDirLabel.grid(row=11, sticky = W)
@@ -246,10 +247,12 @@ class win(Frame):
         if self._context_text_widget is not None:
             self._context_text_widget.event_generate(virtual_event)
 
-    def _select_all_text(self):
-        if self._context_text_widget is not None:
-            self._context_text_widget.tag_add('sel', '1.0', 'end-1c')
-            self._context_text_widget.mark_set('insert', 'end-1c')
+    def _select_all_text(self, event=None):
+        text_widget = event.widget if event is not None else self._context_text_widget
+        if text_widget is not None:
+            text_widget.tag_add('sel', '1.0', 'end-1c')
+            text_widget.mark_set('insert', 'end-1c')
+        return 'break'
 
     def _update_transport_labels(self):
         """Make the shared controls describe their REST action when selected."""
